@@ -1,0 +1,40 @@
+name: backend-ci
+
+# paths フィルタは付けない:
+# 必須チェックにしたとき、backend を触らない PR でチェックが実行されず、マージできなくなるため
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # ジョブ名 lint はルールセットの必須チェック名になるので変更しない
+  lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # uv.lock と pyproject.toml がずれていたら失敗させる
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint (ruff check)
+        run: uv run ruff check --output-format=github
+
+      - name: Format check (ruff format)
+        run: uv run ruff format --check
+
+      - name: Type check (mypy)
+        run: uv run mypy .
