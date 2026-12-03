@@ -28,7 +28,7 @@ GitHub 上で、push や PR をきっかけに処理（テスト・静的解析�
 | ステップ | 内容 |
 |---|---|
 | `actions/checkout@v7` | リポジトリのコードを取得 |
-| `astral-sh/setup-uv@v10` | uv をインストール（`enable-cache` でライブラリをキャッシュし 2 回目以降を速くする） |
+| `astral-sh/setup-uv@v10.3.3` | uv をインストール（`enable-cache` でライブラリをキャッシュし 2 回目以降を速くする） |
 | `uv sync --locked` | `uv.lock` のとおりにライブラリを入れる。`--locked` は lock が古ければ失敗させる |
 | `uv run ruff check` | Lint（[ruff](ruff.md)） |
 | `uv run ruff format --check` | 整形チェック（[ruff](ruff.md)） |
@@ -52,3 +52,9 @@ GitHub 上で、push や PR をきっかけに処理（テスト・静的解析�
 ## 今後
 - Step 1 で pytest を追加したら、同じワークフローに `test` ジョブを足して必須チェックにも加える
 - Step 9: Docker イメージのビルド・ECR への push・デプロイの自動化
+
+## ハマったこと
+### `Unable to resolve action astral-sh/setup-uv@v10, unable to find version v10`
+- 原因: アクションのバージョン指定は Git のタグ。`actions/checkout` には `v7` のような「メジャーバージョンのまとめタグ」があるが、`astral-sh/setup-uv` にはない（`v10.3.3` のような完全なタグだけ）
+- 対処: `astral-sh/setup-uv@v10.3.3` のように完全なバージョンを指定
+- 確認方法: `gh api repos/astral-sh/setup-uv/git/matching-refs/tags/v10 --jq '.[].ref'` で存在するタグを一覧できる
