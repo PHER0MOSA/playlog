@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash) フック: 危険なコマンドを検出したら exit 2 で実行をブロックする
+# PreToolUse(Bash) フック: 危険なコマンドを検出したら exit 2 で実行をブロックする ああああ
 # 対象: rm -rf / git push --force / sudo
 
 # stdin の JSON から tool_input.command を取り出す (jq 非依存)
